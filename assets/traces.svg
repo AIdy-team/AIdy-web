@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1120" fill="none" stroke="#888" stroke-width="1.25">
+ <defs>
+  <circle id="via" r="3.6"/>
+  <g id="routes">
+   <path d="M0 64h96l54 54h88l44-44h63 M0 75h91l54 54h98l44-44h34 M0 86h86l54 54h108l44-44h14
+   M0 108h64l68 68v59l35 35h68 M0 119h59l62 62v59l41 41h51
+   M42 0v29l16 16h53l52 52h48 M53 0v24l10 10h53l52 52h23
+   M232 0v42l-24 24h-40 M243 0v47l-25 25
+   M400 0v118l-56 56h-40 M411 0v123l-62 62h-23 M422 0v128l-68 68v32
+   M485 0v57l36 36v43 M496 0v52l36 36v66l47 47h37
+   M0 213h45l36 36v48l-27 27H0 M0 224h40l30 30v38l-21 21H0
+   M207 218h55l26 26v36 M186 229h71l20 20v31"/>
+   <use href="#via" x="349" y="74"/><use href="#via" x="325" y="85"/><use href="#via" x="310" y="96"/>
+   <use href="#via" x="239" y="270"/><use href="#via" x="217" y="281"/>
+   <use href="#via" x="215" y="97"/><use href="#via" x="195" y="86"/>
+   <use href="#via" x="164" y="66"/><use href="#via" x="215" y="75"/>
+   <use href="#via" x="300" y="174"/><use href="#via" x="322" y="185"/><use href="#via" x="354" y="232"/>
+   <use href="#via" x="521" y="140"/><use href="#via" x="620" y="201"/>
+   <use href="#via" x="203" y="218"/><use href="#via" x="182" y="229"/>
+   <use href="#via" x="288" y="284"/><use href="#via" x="277" y="284"/>
+  </g>
+ </defs>
+ <g id="tile" opacity=".34"><use href="#routes"/><use href="#routes" transform="translate(640 560) rotate(180)"/></g>
+<use href="#tile" transform="translate(1280 0) scale(-1 1)"/><use href="#tile" transform="translate(0 1120) scale(1 -1)"/><use href="#tile" transform="translate(1280 1120) scale(-1 -1)"/></svg>
+
