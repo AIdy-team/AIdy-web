@@ -88,3 +88,86 @@ main,.dark{
 }
 
 .video-placeholder{display:grid;place-items:center;aspect-ratio:1.55;background:#000;color:#fff;font:500 clamp(18px,2vw,26px)/1.4 monospace;letter-spacing:.04em}
+
+/* Photograph mounts and registration marks */
+.mount,.demo figure,.pair .mobile,.structure figure{
+ --arm:clamp(17px,2vw,30px);
+ --line:linear-gradient(currentColor,currentColor);
+ --marks:var(--line) left top,var(--line) right top,var(--line) left bottom,var(--line) right bottom;
+}
+.mount,.demo figure,.pair .mobile{position:relative}
+.mount{padding:clamp(9px,1vw,14px);background:white}
+.mount:before,.demo figure:before,.pair .mobile:before,.structure figure:before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:var(--marks),var(--marks);
+ background-size:var(--arm) 2px,var(--arm) 2px,var(--arm) 2px,var(--arm) 2px,2px var(--arm),2px var(--arm),2px var(--arm),2px var(--arm);
+ background-repeat:no-repeat;
+}
+.aperture{position:relative;overflow:hidden;--cut:clamp(18px,2.5vw,36px);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.mount:after{content:"";position:absolute;right:0;top:0;width:var(--arm);aspect-ratio:1;background:repeating-linear-gradient(45deg,black 0 2px,transparent 2px 5px);clip-path:polygon(24% 0,100% 0,100% 76%)}
+.aperture .finder{inset:8%}
+.mainpic figcaption,.record figcaption{display:flex;align-items:center;gap:16px;font:12px/1.5 monospace;letter-spacing:.04em;margin:0;padding:10px 0 0}
+.mainpic figcaption:before,.record figcaption:after{content:"";height:7px;flex:1;background:repeating-linear-gradient(to right,#888 0 1px,transparent 1px 6px);mask-image:repeating-linear-gradient(to right,black 0 1px,transparent 1px 30px),linear-gradient(black,black);mask-size:100% 100%,100% 45%;mask-position:left bottom;mask-repeat:no-repeat}
+.mainpic figcaption span{order:-1}
+.pair .record{aspect-ratio:auto}
+.structure figure{padding:12px}
+.pair .mobile,.pair.demo figure{border:0;outline:1px solid #888;outline-offset:-1px}
+@media(max-width:900px){.mainpic figcaption,.record figcaption{gap:10px;font-size:11px}}
+.cinema{position:relative;isolation:isolate;background:#000;color:#fff}
+.cinema video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.37);pointer-events:none;z-index:-1}
+.cinema .event,.cinema em{color:inherit}
+.cinema .event:before,.cinema .mount:after{filter:invert(1)}
+.cinema .mount{background:transparent}
+.cinema .btn{background:white;color:black!important;border-color:white}
+.cinema .btn:hover{background:black;color:white!important}
+.cinema :focus-visible{outline-color:white}
+.film-toggle{width:auto;border:0;margin:0;padding:0 4px;min-height:36px;font:12px Meiryo,sans-serif}
+.film-toggle:before{content:'▶';margin-right:6px}
+.film-toggle.playing:before{content:'Ⅱ'}
+.film-toggle:hover{text-decoration:underline}
+.mainpic figcaption{padding-top:4px}
+@media(max-width:370px){.mainpic figcaption{gap:4px;letter-spacing:0}}
+.cinema .mainpic figcaption{color:#fff}
+
+.cinema + .mint{border-top:0}
+#try{position:relative}
+#try::before{content:"";position:absolute;inset:clamp(20px,2.5vw,36px) 0 auto;height:1px;background:#000}
+
+/* FIG. 01 belongs to the hero photograph. */
+#story{counter-reset:photo 1}
+#story .record{counter-increment:photo}
+#story .record figcaption{column-gap:0}
+#story .record figcaption::before{content:"FIG. " counter(photo,decimal-leading-zero) "　/　";white-space:pre;flex:none}
+#story .record figcaption::after{margin-left:12px}
+#story article{min-width:0;overflow-wrap:anywhere}
+#story article p{margin:0}
+
+/* Keep replacement files inside the original layout. */
+.bar img{aspect-ratio:2.06;object-fit:contain}
+.bar img[data-fit]{filter:grayscale(1)}
+.video-placeholder{width:100%;min-width:0;overflow:hidden;position:relative}
+.video-placeholder video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:grayscale(1)}
+.structure img{aspect-ratio:883/960;object-fit:contain}
+.structure .new-diagram b{display:none}
+.pair .mobile img{width:100%;height:clamp(300px,50vw,520px);object-fit:contain;aspect-ratio:auto}
+.pair .mobile:has(img){display:block;padding:14px}
+.mainpic img[data-fit=whole],.record img[data-fit=whole]{object-fit:contain;object-position:center}
+.mainpic img[data-fit=whole]{background:black;transform:none!important}
+img[data-fit=crop]{object-position:center}
+.missing-photo{display:grid;place-items:center;aspect-ratio:1.55;background:black;color:white}
+.bar .missing-photo{aspect-ratio:auto;background:white;color:black;font:bold 28px Arial}
+#story .added-record p{white-space:pre-line} #story .added-record .record{min-width:0;overflow-wrap:anywhere} #story .added-record figcaption:after{min-width:0}
+.booth-frame:has(video) .aperture{clip-path:none}.booth-frame:after{pointer-events:none}
+
+/* Fine registration details inside the app frame's clear margin. */
+#app .mobile::after{
+ content:"";position:absolute;inset:5px;pointer-events:none;
+ --ticks:repeating-linear-gradient(90deg,#888 0 1px,transparent 1px 5px);
+ --hatch:repeating-linear-gradient(120deg,#000 0 2px,transparent 2px 5px);
+ background:
+  var(--hatch) right 4px top 2px / 32px 6px,
+  var(--hatch) left 4px bottom 2px / 32px 6px,
+  var(--ticks) left 4px top 2px / 56px 5px,
+  var(--ticks) right 4px bottom 2px / 56px 5px;
+ background-repeat:no-repeat;
+}

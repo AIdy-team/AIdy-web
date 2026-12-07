@@ -1,0 +1,200 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アイディ｜素材の差し替え</title>
+<style>
+body{margin:48px auto;padding:0 20px;max-width:860px;font:16px/1.8 Meiryo,sans-serif}
+article{border-top:1px solid #888;padding:20px 0;display:grid;grid-template-columns:1fr 2fr;gap:12px}
+h2{font-size:18px;margin:0}label{display:block}input,button{font:inherit;max-width:100%;box-sizing:border-box}
+input[type=text]{width:100%;padding:6px}button{padding:6px 12px;cursor:pointer;background:white;color:black;border:1px solid}
+footer{position:sticky;bottom:0;background:white;border-top:2px solid;padding:14px 0}footer button{background:black;color:white}
+small{display:block;overflow-wrap:anywhere} @media(max-width:640px){article{display:block}}
+#history-editor{margin:36px 0;padding:22px 0;border-top:3px solid}
+#history-editor h2{font-size:24px}
+#history-editor img{width:100%;max-height:200px;object-fit:contain}
+#history-editor label,.actions{margin:10px 0}
+#history-editor article{scroll-margin:20px;padding-bottom:48px}
+textarea{font:inherit;display:block;box-sizing:border-box;width:100%;padding:6px;resize:vertical}
+#add-entry{background:black;color:white;min-height:46px}
+button:disabled{cursor:default}
+</style>
+<h1>アイディ ｜ 素材の差し替え</h1>
+<ol>
+<li>新しい画像や動画を、先にこの画面と同じ階層の <b>assets</b> フォルダへコピーします。元の素材は残し、新しい名前を付けてください。</li>
+<li>変えたい欄だけ、<b>assets 内のファイル</b>を選びます。画像は JPG・PNG・WebP、動画は MP4（H.264）推奨。拡張子だけ変えても変換できません。</li>
+<li>「設定をダウンロード」を押し、保存したファイルで、この画面と同じ場所の <b>media.js</b> を置き換えます。末尾に (1) などが付いた場合は media.js に直してください。</li>
+<li><a href="index.html" target="_blank">サイトを開く</a>か、開いているサイトを Ctrl + F5 で再読み込みして確認します。次回の編集前にはこの設定画面も再読み込みしてください。</li>
+</ol>
+<p>「初期状態に戻す」はその欄の指定だけを解除します。素材ファイルは削除されません。共有時にはフォルダ全体を渡してください。</p>
+<p><a href="#history-editor">制作の歩みを追加・編集する ↓</a></p>
+<main></main>
+<section id="history-editor">
+<h2>制作の歩み</h2>
+<p>最初の3件も含め、上から順にサイトに表示されます。見出し・本文・写真を編集し、矢印で順番を変更できます。写真は先に assets にコピーしてください。写真がなくても、見出しと本文だけで追加できます。</p>
+<div id="entries"></div>
+<button type="button" id="add-entry">＋ 制作の歩みを追加</button>
+</section>
+<template id="entry-form">
+<article>
+<div><h3></h3><small></small><img hidden alt="選択した写真のプレビュー"></div>
+<div>
+<label>見出し（必須）<input type="text" name="title" required></label>
+<label>本文（必須）<textarea name="body" rows="4" required></textarea></label>
+<label>写真（任意）<input type="file" accept=".jpg,.jpeg,.png,.webp,.avif"></label>
+<button type="button" class="clear">写真を外す</button>
+<label>画像の説明<input type="text" name="alt"></label>
+<label>画像下の表記<input type="text" name="caption"></label>
+<label><input name="crop" type="checkbox"> 枠いっぱいに拡大して中央で切り抜く</label>
+<div class="actions"><button class="up">↑ 上へ</button> <button class="down">↓ 下へ</button> <button class="remove">この記録を削除</button></div>
+</div>
+</article>
+</template><footer><button id="save">設定をダウンロード</button> <span role="status"></span></footer>
+<script src="media.js"></script>
+<script>
+const data=window.aidyMedia;
+const items=[
+ ['background','背景動画','横長推奨。無音でループし、画面に合わせて周囲が切れます。'],
+ ['poster','背景の静止画','動画を再生しない場合に表示します。'],
+ ['hero','メイン写真','正方形に近い写真を推奨。実機写真に変えたら「完成イメージ」の表記も更新してください。'],
+ ['partsVideo','ブース ① パーツ','未設定時は coming soon...'],
+ ['voiceVideo','ブース ② 呼びかけ','未設定時は coming soon'],
+ ['exploded','分解図','差し替え時は元の図専用の位置番号を隠します。'],
+ ['home','アプリ ① なでる','縦長スクリーンショット推奨。'],
+ ['diary','アプリ ② 日記','縦長スクリーンショット推奨。'],
+ ['logo','ヘッダーロゴ','白地に合う、背景透過の横長画像を推奨。']
+];
+function render(){
+ const main=document.querySelector('main');main.replaceChildren();
+ for(const [key,title,help] of items){
+ const video=['background','partsVideo','voiceVideo'].includes(key);
+ const el=document.createElement('article');
+ el.innerHTML='<div><h2></h2><small></small></div><div><small class="current"></small><input type="file"><div class="fields"></div><button>初期状態に戻す</button></div>';
+ el.querySelector('h2').textContent=title;
+ el.querySelector('small').textContent=help;
+ el.querySelector('.current').textContent=data[key]?.file||'初期状態';
+ const file=el.querySelector('input');
+ file.accept=video?'.mp4,.webm':'.jpg,.jpeg,.png,.webp,.avif';
+ file.setAttribute('aria-label',title);
+ file.onchange=()=>{
+ const f=file.files[0];if(!f)return;
+ if(!file.accept.split(',').includes(f.name.slice(f.name.lastIndexOf('.')).toLowerCase())){alert('対応する形式を選んでください');file.value='';return}
+ data[key]={...data[key],file:f.name};
+ el.querySelector('.current').textContent=f.name;
+ };
+ el.querySelector('button').onclick=()=>{delete data[key];render()};
+ function field(prop,label,check=false){
+ const line=document.createElement('label'),input=document.createElement('input');
+ input.type=check?'checkbox':'text';
+ if(check)input.checked=!!data[key]?.[prop];else input.value=data[key]?.[prop]||'';
+ input.oninput=()=>{data[key]??={};data[key][prop]=check?input.checked:input.value};
+ line.append(label,input);el.querySelector('.fields').append(line);
+ }
+ if(!video&&key!=='poster'){
+ field('alt','画像の説明');
+ if(key!=='logo')field('caption','画像下の表記');
+ if(key==='hero')field('crop','枠いっぱいに拡大して中央で切り抜く',true);
+ }
+ main.append(el);
+ }
+}
+const entries=document.querySelector('#entries');
+// Older settings store only the added records.
+const originals=[
+  {
+    "key": "sketch",
+    "file": "sketch.webp",
+    "alt": "立方体の本体を描いた制作ノート",
+    "caption": "構想ノート",
+    "title": "構想を立体に",
+    "body": "どんな形ならパーツを自由に付けられるだろう。ノートに描いた箱を立体モデルにして、耳や車輪を付けた姿を比べました。",
+    "crop": true
+  },
+  {
+    "key": "board",
+    "file": "board.webp",
+    "alt": "手に持った試作ハブ基板",
+    "caption": "ハブ基板",
+    "title": "配線を1枚の基板に",
+    "body": "接続口が増えると、箱の中は線でいっぱいに。各面の配線を専用の基板に集めました。",
+    "crop": true
+  },
+  {
+    "key": "prototype",
+    "file": "prototype.webp",
+    "alt": "作業台の上の試作機の正面",
+    "caption": "試作機",
+    "title": "外装を6枚に分ける",
+    "body": "3Dプリンターで印刷する向きによって、穴や表面の仕上がりが変わります。そこで一面ずつ外側を下にして印刷し、ネジで組み立てました。",
+    "crop": true
+  }
+];
+const saved=Array.isArray(data?.records)?data.records:[];
+const records=data?.historyVersion===2?saved:[
+ ...originals.map(({key,...base})=>{
+  const previous=data?.[key];
+  if(!previous?.file)return base;
+  return {...base,file:previous.file,alt:previous.alt||base.alt,
+   caption:previous.caption||base.caption,crop:!!previous.crop};
+ }),...saved
+];
+function showRecords(focusIndex){
+ entries.replaceChildren();
+ records.forEach((row,i)=>{
+  const el=document.querySelector('#entry-form').content.firstElementChild.cloneNode(true);
+  el.querySelector('h3').textContent='記録 '+(i+1);
+  const pick=el.querySelector('[type=file]'),preview=el.querySelector('img'),note=el.querySelector('small');
+  function displayPhoto(){
+   preview.hidden=true;
+   note.textContent=row.file||'写真なし';
+   el.querySelector('.clear').disabled=!row.file;
+   if(!row.file){preview.removeAttribute('src');return}
+   preview.onload=()=>preview.hidden=false;
+   preview.onerror=()=>{if(row.file)note.textContent=row.file+' を assets にコピーしてから確認してください。'};
+   preview.src='assets/'+encodeURIComponent(row.file);
+  }
+  pick.onchange=()=>{
+   const f=pick.files[0];if(!f)return;
+   if(!/\.(jpe?g|png|webp|avif)$/i.test(f.name)){alert('対応する画像形式を選んでください');pick.value='';return}
+   row.file=f.name;displayPhoto();
+  };
+  el.querySelector('.clear').onclick=()=>{delete row.file;pick.value='';displayPhoto()};
+  displayPhoto();
+  for(const input of el.querySelectorAll('[name]')){
+   const check=input.type==='checkbox';
+   if(check)input.checked=!!row[input.name];else input.value=row[input.name]||'';
+   input.oninput=()=>{input.setCustomValidity('');row[input.name]=check?input.checked:input.value};
+  }
+  for(const [selector,j] of [['.up',i-1],['.down',i+1]]){
+   const button=el.querySelector(selector);
+   button.disabled=j<0||j>=records.length;
+   button.onclick=()=>{[records[i],records[j]]=[records[j],records[i]];showRecords(j)};
+  }
+  el.querySelector('.remove').onclick=()=>{
+   if(confirm('この記録を削除しますか？ 写真ファイルは残ります。')){
+    records.splice(i,1);showRecords(Math.min(i,records.length-1));
+   }
+  };
+  entries.append(el);
+ });
+ if(focusIndex!==undefined){
+  const target=entries.children[focusIndex];
+  if(target){target.scrollIntoView();target.querySelector('[name=title]').focus({preventScroll:true})}
+  else document.querySelector('#add-entry').focus();
+ }
+}
+document.querySelector('#add-entry').onclick=()=>{records.push({});showRecords(records.length-1)};
+if(data){render();showRecords()}
+document.querySelector('#save').onclick=()=>{
+ if(!data)return alert('media.js が読み込めません。元のファイルを確認してください。');
+ for(const input of entries.querySelectorAll('[required]')){
+  input.setCustomValidity(input.value.trim()?'':'入力してください');
+  if(!input.reportValidity())return;
+ }
+ data.historyVersion=2;
+ data.records=records;
+ for(const {key} of originals)delete data[key];
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['window.aidyMedia = '+JSON.stringify(data,null,2)+';'],{type:'text/javascript'}));
+ a.download='media.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ document.querySelector('[role=status]').textContent='保存した media.js をサイトのフォルダに入れてください。';
+};
+</script></html>
+
