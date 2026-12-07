@@ -167,3 +167,4 @@ img[data-fit=crop]{object-position:center}
   var(--ticks) right 4px bottom 2px / 56px 5px;
  background-repeat:no-repeat;
 }
+#app .app-placeholder{display:grid;place-items:center;height:288px} #app article,#app figure{min-width:0;overflow-wrap:anywhere} #app article{white-space:pre-line} #app .mobile img[data-fit=crop]{object-fit:cover}

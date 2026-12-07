@@ -38,17 +38,40 @@ document.querySelectorAll('img[data-media],#story img').forEach(img=>{
  if(!img.dataset.media)img.dataset.media=img.getAttribute('src').slice(7);
  replacePhoto(img);
 });
-document.querySelectorAll('#app .mobile').forEach((box,i)=>{
- const key=['home','diary'][i];
- if(!asset(key))return;
- const img=new Image();
- img.alt=settings[key].alt||['アイディをなでる画面','会話を振り返る日記画面'][i];
- img.onload=()=>{
-  box.querySelector('div').replaceWith(img);
-  box.querySelector('figcaption').textContent=settings[key].caption||img.alt;
- };
- img.src=asset(key);
+const appSection=document.querySelector('#app');
+const samples=[...appSection.querySelectorAll('.pair')];
+const features=Array.isArray(settings.apps)?settings.apps:samples.map((el,i)=>{
+ const sample=['home','diary'][i];
+ return {sample,title:el.querySelector('h3').textContent,body:el.querySelector('article').lastChild.textContent,...settings[sample]};
 });
+samples.forEach(el=>el.remove());
+for(const feature of features){
+ const original=feature.sample==='home'?samples[0]:feature.sample==='diary'?samples[1]:null;
+ const item=(original||samples[0]).cloneNode(true);
+ const box=item.querySelector('figure'),caption=box.querySelector('figcaption');
+ if(!original){
+  const placeholder=document.createElement('span');
+  placeholder.className='app-placeholder';
+  placeholder.textContent='画像準備中';
+  box.querySelector('div').replaceWith(placeholder);
+  caption.textContent='';
+ }
+ if(feature.caption)caption.textContent=feature.caption;
+ if(feature.file&&!/[\\/]/.test(feature.file)){
+  const img=new Image();
+  img.alt=feature.alt||feature.title;
+  img.onload=()=>{
+   box.firstElementChild.replaceWith(img);
+   caption.textContent=feature.caption||img.alt;
+  };
+  img.dataset.fit=feature.crop?'crop':'whole';
+  img.src='assets/'+encodeURIComponent(feature.file);
+ }
+ const title=item.querySelector('h3');
+ title.textContent=feature.title;
+ item.querySelector('article').replaceChildren(title,document.createTextNode(feature.body));
+ appSection.append(item);
+}
 document.querySelectorAll('#try .video-placeholder').forEach((box,i)=>{
  const key=['partsVideo','voiceVideo'][i];
  if(!asset(key))return;

@@ -7,13 +7,13 @@ h2{font-size:18px;margin:0}label{display:block}input,button{font:inherit;max-wid
 input[type=text]{width:100%;padding:6px}button{padding:6px 12px;cursor:pointer;background:white;color:black;border:1px solid}
 footer{position:sticky;bottom:0;background:white;border-top:2px solid;padding:14px 0}footer button{background:black;color:white}
 small{display:block;overflow-wrap:anywhere} @media(max-width:640px){article{display:block}}
-#history-editor{margin:36px 0;padding:22px 0;border-top:3px solid}
-#history-editor h2{font-size:24px}
-#history-editor img{width:100%;max-height:200px;object-fit:contain}
-#history-editor label,.actions{margin:10px 0}
-#history-editor article{scroll-margin:20px;padding-bottom:48px}
+:is(#history-editor,#app-editor){margin:36px 0;padding:22px 0;border-top:3px solid}
+:is(#history-editor,#app-editor) h2{font-size:24px}
+:is(#history-editor,#app-editor) img{width:100%;max-height:200px;object-fit:contain}
+:is(#history-editor,#app-editor) label,.actions{margin:10px 0}
+:is(#history-editor,#app-editor) article{scroll-margin:20px;padding-bottom:48px}
 textarea{font:inherit;display:block;box-sizing:border-box;width:100%;padding:6px;resize:vertical}
-#add-entry{background:black;color:white;min-height:46px}
+#add-entry,#add-app{background:black;color:white;min-height:46px}
 button:disabled{cursor:default}
 </style>
 <h1>アイディ ｜ 素材の差し替え</h1>
@@ -24,8 +24,13 @@ button:disabled{cursor:default}
 <li><a href="index.html" target="_blank">サイトを開く</a>か、開いているサイトを Ctrl + F5 で再読み込みして確認します。次回の編集前にはこの設定画面も再読み込みしてください。</li>
 </ol>
 <p>「初期状態に戻す」はその欄の指定だけを解除します。素材ファイルは削除されません。共有時にはフォルダ全体を渡してください。</p>
-<p><a href="#history-editor">制作の歩みを追加・編集する ↓</a></p>
+<p><a href="#app-editor">アプリでできることを編集する ↓</a>　<a href="#history-editor">制作の歩みを追加・編集する ↓</a></p>
 <main></main>
+<section id="app-editor">
+<h2>アプリでできること</h2>
+<p>画像と説明をセットで編集できます。画像は先に assets にコピーしてください。未指定の場合、元の2件には画面イメージ、新しい項目には「画像準備中」が表示されます。</p>
+<div id="apps"></div><button type="button" id="add-app">＋ アプリの機能を追加</button>
+</section>
 <section id="history-editor">
 <h2>制作の歩み</h2>
 <p>最初の3件も含め、上から順にサイトに表示されます。見出し・本文・写真を編集し、矢印で順番を変更できます。写真は先に assets にコピーしてください。写真がなくても、見出しと本文だけで追加できます。</p>
@@ -57,8 +62,6 @@ const items=[
  ['partsVideo','ブース ① パーツ','未設定時は coming soon...'],
  ['voiceVideo','ブース ② 呼びかけ','未設定時は coming soon'],
  ['exploded','分解図','差し替え時は元の図専用の位置番号を隠します。'],
- ['home','アプリ ① なでる','縦長スクリーンショット推奨。'],
- ['diary','アプリ ② 日記','縦長スクリーンショット推奨。'],
  ['logo','ヘッダーロゴ','白地に合う、背景透過の横長画像を推奨。']
 ];
 function render(){
@@ -95,7 +98,7 @@ function render(){
  main.append(el);
  }
 }
-const entries=document.querySelector('#entries');
+
 // Older settings store only the added records.
 const originals=[
   {
@@ -135,11 +138,18 @@ const records=data?.historyVersion===2?saved:[
    caption:previous.caption||base.caption,crop:!!previous.crop};
  }),...saved
 ];
-function showRecords(focusIndex){
+const apps=Array.isArray(data?.apps)?data.apps:[
+ {sample:'home',title:'指でなでる',body:'画面の中のアイディをなでると、表情がやわらぎ、ハートが浮かびます。',...data?.home},
+ {sample:'diary',title:'ふたりの会話を読み返す',body:'本体と同期すると、その日の会話がタイトルと短いまとめの付いた日記になります。',...data?.diary}
+];
+function editor(records,container,add,isApp){
+ const entries=document.querySelector(container);
+ const trigger=document.querySelector(add);
+ function showRecords(focusIndex){
  entries.replaceChildren();
  records.forEach((row,i)=>{
   const el=document.querySelector('#entry-form').content.firstElementChild.cloneNode(true);
-  el.querySelector('h3').textContent='記録 '+(i+1);
+  el.querySelector('h3').textContent=(isApp?'機能 ':'記録 ')+(i+1);
   const pick=el.querySelector('[type=file]'),preview=el.querySelector('img'),note=el.querySelector('small');
   function displayPhoto(){
    preview.hidden=true;
@@ -177,17 +187,25 @@ function showRecords(focusIndex){
  if(focusIndex!==undefined){
   const target=entries.children[focusIndex];
   if(target){target.scrollIntoView();target.querySelector('[name=title]').focus({preventScroll:true})}
-  else document.querySelector('#add-entry').focus();
+  else trigger.focus();
  }
 }
-document.querySelector('#add-entry').onclick=()=>{records.push({});showRecords(records.length-1)};
-if(data){render();showRecords()}
+trigger.onclick=()=>{records.push({});showRecords(records.length-1)};
+ showRecords();
+}
+if(data){
+ render();
+ editor(apps,'#apps','#add-app',true);
+ editor(records,'#entries','#add-entry',false);
+}
 document.querySelector('#save').onclick=()=>{
  if(!data)return alert('media.js が読み込めません。元のファイルを確認してください。');
- for(const input of entries.querySelectorAll('[required]')){
+ for(const input of document.querySelectorAll('section [required]')){
   input.setCustomValidity(input.value.trim()?'':'入力してください');
   if(!input.reportValidity())return;
  }
+ data.apps=apps;
+ delete data.home;delete data.diary;
  data.historyVersion=2;
  data.records=records;
  for(const {key} of originals)delete data[key];

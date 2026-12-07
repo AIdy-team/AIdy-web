@@ -25,20 +25,32 @@ window.aidyMedia = {
       "crop": true
     },
     {
-      "title": "test",
-      "file": "fune.jpg",
-      "alt": "test",
-      "caption": "testtest",
-      "body": "testde-su"
-    },
-    {
       "title": "test2",
       "body": "test2",
       "alt": "test2",
       "caption": "test2",
       "crop": true,
       "file": "8ce7a9841718688201b6dc1733cadd8c_2829506738108207735.png"
+    },
+    {
+      "title": "test",
+      "file": "fune.jpg",
+      "alt": "test",
+      "caption": "testtest",
+      "body": "testde-su"
     }
   ],
-  "historyVersion": 2
+  "historyVersion": 2,
+  "apps": [
+    {
+      "sample": "home",
+      "title": "指でなでる",
+      "body": "画面の中のアイディをなでると、表情がやわらぎ、ハートが浮かびます。"
+    },
+    {
+      "sample": "diary",
+      "title": "ふたりの会話を読み返す",
+      "body": "本体と同期すると、その日の会話がタイトルと短いまとめの付いた日記になります。"
+    }
+  ]
 };
