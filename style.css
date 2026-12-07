@@ -121,10 +121,6 @@ main,.dark{
 .cinema .btn{background:white;color:black!important;border-color:white}
 .cinema .btn:hover{background:black;color:white!important}
 .cinema :focus-visible{outline-color:white}
-.film-toggle{width:auto;border:0;margin:0;padding:0 4px;min-height:36px;font:12px Meiryo,sans-serif}
-.film-toggle:before{content:'▶';margin-right:6px}
-.film-toggle.playing:before{content:'Ⅱ'}
-.film-toggle:hover{text-decoration:underline}
 .mainpic figcaption{padding-top:4px}
 @media(max-width:370px){.mainpic figcaption{gap:4px;letter-spacing:0}}
 .cinema .mainpic figcaption{color:#fff}

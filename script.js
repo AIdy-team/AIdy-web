@@ -69,34 +69,24 @@ reduced.addEventListener('change',()=>{photo.style.transform='';scrollProgress()
 scrollProgress();
 
 const film=document.querySelector('.cinema video');
-const filmControl=document.querySelector('.film-toggle');
-let visible=false,requested=!reduced.matches;
-film.muted=true;
-function playback(){
- if(visible&&requested&&!document.hidden)film.play().catch(()=>{});
- else film.pause();
-}
-function filmState(){
- filmControl.classList.toggle('playing',!film.paused);
- filmControl.textContent=film.paused?'背景を再生':'背景を停止';
-}
-filmControl.hidden=!!film.error;
 const background=asset('background');
+film.muted=true;
+film.poster=asset('poster')||'assets/board.webp';
+function startBackground(){
+ if(film.paused && !film.error)film.play().catch(()=>{});
+}
 film.addEventListener('error',()=>{
  if(background && film.getAttribute('src')===background){
   film.src=film.dataset.default;
-  playback();
- }else filmControl.hidden=true;
+  startBackground();
+ }
 });
-film.poster=asset('poster')||'assets/board.webp';
 film.src=background||film.dataset.default;
-film.addEventListener('loadeddata',()=>{
- if(!requested)film.currentTime=0;
+startBackground();
+// Retry when autoplay was blocked or the browser suspended playback.
+for(const event of ['pointerdown','keydown','pageshow','focus']){
+ window.addEventListener(event,startBackground,{passive:true});
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)startBackground();
 });
-film.addEventListener('playing',filmState);
-film.addEventListener('pause',filmState);
-filmControl.onclick=()=>{requested=film.paused;playback()};
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playback()}).observe(film);
-document.addEventListener('visibilitychange',playback);
-reduced.addEventListener('change',()=>{requested=!reduced.matches;playback()});
-
