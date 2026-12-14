@@ -30,14 +30,7 @@ window.aidyMedia = {
       "alt": "test2",
       "caption": "test2",
       "crop": true,
-      "file": "8ce7a9841718688201b6dc1733cadd8c_2829506738108207735.png"
-    },
-    {
-      "title": "test",
-      "file": "fune.jpg",
-      "alt": "test",
-      "caption": "testtest",
-      "body": "testde-su"
+      "file": "same.jpg"
     }
   ],
   "historyVersion": 2,

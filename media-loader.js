@@ -74,16 +74,7 @@ for(const feature of features){
 }
 document.querySelectorAll('#try .video-placeholder').forEach((box,i)=>{
  const key=['partsVideo','voiceVideo'][i];
- if(!asset(key))return;
- const video=document.createElement('video');
- video.controls=true;
- video.playsInline=true;
- video.preload='metadata';
- video.setAttribute('aria-label',box.closest('article').querySelector('h3').textContent);
- video.addEventListener('loadedmetadata',()=>box.replaceChildren(video));
- video.addEventListener('play',()=>document.querySelectorAll('#try video').forEach(other=>{if(other!==video)other.pause()}));
- video.addEventListener('error',()=>box.textContent=i?'coming soon':'coming soon...');
- video.src=asset(key);
+ mountBooth(box,settings[key],box.closest('article').querySelector('h3').textContent);
 });
 
 

@@ -15,6 +15,13 @@ small{display:block;overflow-wrap:anywhere} @media(max-width:640px){article{disp
 textarea{font:inherit;display:block;box-sizing:border-box;width:100%;padding:6px;resize:vertical}
 #add-entry,#add-app{background:black;color:white;min-height:46px}
 button:disabled{cursor:default}
+
+.booth-editor input[type=url],.booth-editor select{width:100%;padding:9px;font:inherit;box-sizing:border-box;margin:6px 0 12px}
+.booth-editor button{margin:10px 8px 10px 0}
+.booth-editor iframe,.booth-editor video{width:100%;aspect-ratio:16/9;border:0;background:black;object-fit:contain}
+.booth-editor a{text-decoration:underline}
+.booth-editor [role=alert]{font-weight:bold}
+.booth-editor{min-width:0;scroll-margin-bottom:110px}
 </style>
 <h1>アイディ ｜ 素材の差し替え</h1>
 <ol>
@@ -52,7 +59,7 @@ button:disabled{cursor:default}
 </div>
 </article>
 </template><footer><button id="save">設定をダウンロード</button> <span role="status"></span></footer>
-<script src="media.js"></script>
+<script src="booth.js"></script><script src="media.js"></script>
 <script>
 const data=window.aidyMedia;
 const items=[
@@ -60,10 +67,44 @@ const items=[
  ['poster','背景の静止画','動画を再生しない場合に表示します。'],
  ['hero','メイン写真','正方形に近い写真を推奨。実機写真に変えたら「完成イメージ」の表記も更新してください。'],
  ['partsVideo','ブース ① パーツ','未設定時は coming soon...'],
- ['voiceVideo','ブース ② 呼びかけ','未設定時は coming soon'],
+ ['voiceVideo','ブース ② 呼びかけ','未設定時は coming soon...'],
  ['exploded','分解図','差し替え時は元の図専用の位置番号を隠します。'],
  ['logo','ヘッダーロゴ','白地に合う、背景透過の横長画像を推奨。']
 ];
+function boothEditor(el,key,title){
+ const panel=el.lastElementChild;
+ panel.className='booth-editor';
+ panel.innerHTML='<label>動画の指定方法<select><option value="file">動画ファイル</option><option value="youtube">YouTube URL</option><option value="direct">外部動画URL</option></select></label><small></small><input type="file" accept=".mp4,.webm"><input type="url" placeholder="https://…"><div role="alert"></div><button type="button">プレビュー</button><button type="button">削除</button><div class="preview"></div>';
+ const mode=panel.querySelector('select'),file=panel.querySelector('[type=file]'),url=panel.querySelector('[type=url]');
+ const preview=panel.querySelector('.preview'),error=panel.querySelector('[role=alert]');
+ mode.value=data[key]?.kind||'file';
+ url.value=data[key]?.url||'';
+ for(const control of [file,url,mode])control.setAttribute('aria-label',title+' '+(control===mode?'指定方法':control===url?'URL':'動画ファイル'));
+ function update(){
+  const local=mode.value==='file';
+  file.hidden=!local;url.hidden=local;
+  panel.querySelector('small').textContent=local?(data[key]?.file||'assets 内の MP4・WebM を選択'):mode.value==='youtube'?'共有URL・限定公開URLに対応。埋め込み許可が必要です。ローカルで再生できない場合は「YouTubeで開く」で確認してください。':'HTTPSの動画直リンクを入力してください。配信ページのURLは使えません。';
+  preview.replaceChildren();panel.querySelector('.watch-link')?.remove();error.textContent='';
+ }
+ mode.onchange=()=>{delete data[key];file.value='';url.value='';update()};
+ url.oninput=()=>{data[key]={kind:mode.value,url:url.value.trim()};update()};
+ file.onchange=()=>{
+  const f=file.files[0];if(!f)return;
+  if(!/\.(mp4|webm)$/i.test(f.name)){file.value='';error.textContent='MP4またはWebMを選んでください。';return}
+  data[key]={file:f.name};update();
+ };
+ panel.validate=()=>{
+  if(mode.value==='file'||boothSource(data[key]))return true;
+  error.textContent=mode.value==='youtube'?'YouTubeの動画URLを確認してください。':'HTTPSの動画直リンクを入力してください。';
+  url.focus();return false;
+ };
+ panel.querySelector('button').onclick=()=>{
+  update();if(!panel.validate())return;
+  mountBooth(preview,data[key],title);
+ };
+ panel.querySelectorAll('button')[1].onclick=()=>{mode.value='file';mode.onchange()};
+ update();
+}
 function render(){
  const main=document.querySelector('main');main.replaceChildren();
  for(const [key,title,help] of items){
@@ -72,6 +113,7 @@ function render(){
  el.innerHTML='<div><h2></h2><small></small></div><div><small class="current"></small><input type="file"><div class="fields"></div><button>初期状態に戻す</button></div>';
  el.querySelector('h2').textContent=title;
  el.querySelector('small').textContent=help;
+ if(video&&key!=='background'){boothEditor(el,key,title);main.append(el);continue}
  el.querySelector('.current').textContent=data[key]?.file||'初期状態';
  const file=el.querySelector('input');
  file.accept=video?'.mp4,.webm':'.jpg,.jpeg,.png,.webp,.avif';
@@ -200,6 +242,7 @@ if(data){
 }
 document.querySelector('#save').onclick=()=>{
  if(!data)return alert('media.js が読み込めません。元のファイルを確認してください。');
+ for(const panel of document.querySelectorAll('.booth-editor'))if(!panel.validate())return;
  for(const input of document.querySelectorAll('section [required]')){
   input.setCustomValidity(input.value.trim()?'':'入力してください');
   if(!input.reportValidity())return;
