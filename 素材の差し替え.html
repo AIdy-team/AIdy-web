@@ -22,8 +22,16 @@ button:disabled{cursor:default}
 .booth-editor a{text-decoration:underline}
 .booth-editor [role=alert]{font-weight:bold}
 .booth-editor{min-width:0;scroll-margin-bottom:110px}
+.git-note{border:1px solid;border-left:5px solid;padding:16px 20px;margin:24px 0}.git-note p{margin:12px 0 0}.git-note p:nth-of-type(3){border-top:1px solid #888;padding-top:12px}
 </style>
 <h1>アイディ ｜ 素材の差し替え</h1>
+<aside class="git-note" aria-labelledby="git-title">
+<h2 id="git-title">重要｜ほかのメンバーの変更を上書きしないために</h2>
+<p><strong>編集前に必ず main を Pull（プル）してください。</strong><br>最新版を取り込んだら、この設定画面を再読み込みしてから画像やテキストを変更してください。</p>
+<p><strong>ローカルで確認でき次第、Commit（コミット）して main に Push（プッシュ）してください。</strong><br>index.html を開いて表示と動作を確認し、更新した media.js と追加・変更した素材を一緒にコミットしてください。</p>
+<p>ZIPで作業する場合は、編集前に main の最新版をダウンロードし、確認後は GitHub から変更ファイルをアップロードしてコミットしてください。</p>
+<p>作業中にほかの人が media.js を更新した場合は、先に差分を確認し、両方の変更を残してください。</p>
+</aside>
 <ol>
 <li>新しい画像や動画を、先にこの画面と同じ階層の <b>assets</b> フォルダへコピーします。元の素材は残し、新しい名前を付けてください。</li>
 <li>変えたい欄だけ、<b>assets 内のファイル</b>を選びます。画像は JPG・PNG・WebP、動画は MP4（H.264）推奨。拡張子だけ変えても変換できません。</li>
