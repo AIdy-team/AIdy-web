@@ -25,8 +25,6 @@ h1 em{font-size:1.16em}
 .finder:before,.finder:after{content:'';position:absolute;left:0;right:0;top:0;height:20px;border-inline:2px solid white}
 .finder:after{top:auto;bottom:0}
 .progress{position:fixed;top:0;left:0;width:100%;height:3px;background:black;z-index:8;transform-origin:left;transform:scaleX(0)}
-main{counter-reset:chapter}section{counter-increment:chapter}
-h2:before{content:'0' counter(chapter) '  /  07';display:block;font:13px/1.2 monospace;letter-spacing:.1em;margin-bottom:24px}
 .demo figure,.pair .mobile{border:1px solid #888}
 button[aria-pressed=true]{color:white}
 #info{min-height:145px}
@@ -64,7 +62,6 @@ button[aria-pressed=true]{color:white}
  .hero>.btn{width:100%;justify-content:space-between;padding:12px 20px}
  .finder{inset:12px 12px 40px}
  .bar img{width:74px}
- h2:before{margin-bottom:16px}
 }
 @media(prefers-reduced-motion:no-preference){
  .btn,.structure b{transition:background .2s,color .2s}
