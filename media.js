@@ -25,10 +25,10 @@ window.aidyMedia = {
       "crop": true
     },
     {
-      "title": "test2",
-      "body": "test2",
-      "alt": "test2",
-      "caption": "test2",
+      "title": "same",
+      "body": "same",
+      "alt": "same",
+      "caption": "same",
       "crop": true,
       "file": "same.jpg"
     }
