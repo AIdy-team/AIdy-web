@@ -33,11 +33,11 @@ button[aria-pressed=true]{color:white}
 .structure img{display:block;width:100%}
 .structure b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;font:14px/34px monospace;width:36px;text-align:center;border:1px solid white;background:black}
 .structure b.active{background:white;color:black;outline:2px solid black}
-.structure b:nth-of-type(1){left:22%;top:64%}
-.structure b:nth-of-type(2){left:46%;top:10%}
+.structure b:nth-of-type(1){left:77%;top:29%}
+.structure b:nth-of-type(2){left:46%;top:12%}
 .structure b:nth-of-type(3){left:51%;top:48%}
-.structure b:nth-of-type(4){left:55%;top:82%}
-.structure b:nth-of-type(5){left:84%;top:60%}
+.structure b:nth-of-type(4){left:52%;top:74%}
+.structure b:nth-of-type(5){left:17%;top:38%}
 .spec details{border-top:1px solid #888}
 .spec details:last-of-type{border-bottom:1px solid #888}
 .spec summary{display:grid;grid-template-columns:34px 1fr 24px;gap:12px;align-items:baseline;list-style:none;font-size:22px;padding:22px 0}
@@ -52,7 +52,7 @@ button[aria-pressed=true]{color:white}
 .source{font-size:13px;margin-top:25px}
 @media(max-width:900px){
  .structure{display:flex;gap:20px;margin-top:24px}
- .structure figure{position:relative;top:auto;width:85%}
+ .structure figure{position:relative;top:auto;width:85%} .structure b:nth-of-type(4){top:67%}
  .spec summary{font-size:20px;grid-template-columns:24px 1fr 18px;gap:8px;padding:16px 0}
  .spec details div{padding-left:0}
  .hero{padding:30px 0 36px;gap:17px}
@@ -141,6 +141,7 @@ main,.dark{
 .video-placeholder{width:100%;min-width:0;overflow:hidden;position:relative}
 .video-placeholder video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:grayscale(1)}
 .structure img{aspect-ratio:883/960;object-fit:contain}
+.structure figure:not(.new-diagram) img[data-media=exploded]{transform:rotate(180deg)}
 .structure .new-diagram b{display:none}
 .pair .mobile img{width:100%;height:clamp(300px,50vw,520px);object-fit:contain;aspect-ratio:auto}
 .pair .mobile:has(img){display:block;padding:14px}
