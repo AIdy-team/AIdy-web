@@ -31,6 +31,13 @@ window.aidyMedia = {
       "caption": "same",
       "crop": true,
       "file": "same.jpg"
+    },
+    {
+      "file": "messageImage_1616536251948.jpg",
+      "title": "追加テスト",
+      "body": "うおおおおおおおおおお",
+      "alt": "test_image",
+      "caption": "test_image"
     }
   ],
   "historyVersion": 2,
