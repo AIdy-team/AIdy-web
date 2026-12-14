@@ -12,7 +12,7 @@
 <script>
 addEventListener('DOMContentLoaded',()=>{
  const quiet=matchMedia('(prefers-reduced-motion: reduce)');
- const frames='.mount,.mobile,.demo figure,.structure figure';
+ const frames='.mount,.mobile,.structure figure';
  const effects=new Set();
  const watch=new IntersectionObserver(entries=>{
   for(const entry of entries){
@@ -41,8 +41,7 @@ addEventListener('DOMContentLoaded',()=>{
   '.bar > a','.bar summary','.bar nav a',
   '.hero .event','.hero h1','.hero p','.hero .btn','.mainpic .mount','.mainpic figcaption',
   'section > h2','section > p','#try .mount','#try h3','.booth-copy',
-  '.demo figure','#choices button','#info','.note',
-  '.structure figure','.spec summary','.spec .source',
+'.structure figure','.spec summary','.spec .source',
   '#app .mobile','#app article','#story .mount','#story figcaption','#story article',
   '#visit .event','#visit dt','#visit dd','#visit > a'
  ];
@@ -59,7 +58,7 @@ addEventListener('DOMContentLoaded',()=>{
  }
  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
 });
-</script><header><div class="wrap bar"><a href="#meet"><img data-media="logo" src="assets/logo.webp" alt="AIdy トップ"></a><details><summary>メニュー　☰</summary><nav aria-label="ページ内メニュー"><a href="#meet">アイディと出会う</a><a href="#try">展示体験</a><a href="#parts">組み替え</a><a href="#inside">しくみ</a><a href="#app">アプリ</a><a href="#story">制作の歩み</a><a class="btn" href="#visit">展示ブースへ</a></nav></details></div></header>
+</script><header><div class="wrap bar"><a href="#meet"><img data-media="logo" src="assets/logo.webp" alt="AIdy トップ"></a><details><summary>メニュー　☰</summary><nav aria-label="ページ内メニュー"><a href="#meet">アイディと出会う</a><a href="#try">展示体験</a><a href="#inside">しくみ</a><a href="#app">アプリ</a><a href="#story">制作の歩み</a><a class="btn" href="#visit">展示ブースへ</a></nav></details></div></header>
 <main><div class="progress" aria-hidden="true"></div>
 <div class="cinema"><video autoplay muted loop playsinline preload="auto" poster="assets/board.webp" aria-hidden="true" data-default="assets/hero-test.mp4"></video><section id="meet" class="wrap hero" aria-label="アイディと出会う"><div><small class="event">未来創造展 2027</small>
 <h1><span class="sr">アイディと出会う　</span>組み替えられる<br><em>相棒。</em></h1>
@@ -69,13 +68,6 @@ addEventListener('DOMContentLoaded',()=>{
 <div class="mint"><section id="try" class="wrap"><h2>ブースでできること</h2><p>未来創造展で予定している、ふたつの体験です。</p>
 <div class="pair"><article><div class="mount booth-frame"><div class="aperture"><div class="video-placeholder" lang="en">coming soon...</div></div></div><h3>パーツを付け替えてみよう</h3>磁石でパーツを取り付けると、同じ顔でも印象が変わります。猫耳やしっぽが展示候補です。</article>
 <article><div class="mount booth-frame"><div class="aperture"><div class="video-placeholder" lang="en">coming soon...</div></div></div><h3>「アイディ」と呼んでみよう</h3>マイクがあなたの声を拾うと、アイディが正面のスピーカーから自分の声で返事をします。</article></div></section></div>
-<section class="wrap" id="parts"><h2>なぜ、組み替えられる相棒なのか</h2><p>付け替えられるパーツを「モジュール」と呼びます。どこに何を付けるかで、姿も動きも変わります。</p>
-<div class="pair demo"><figure><svg viewBox="0 0 400 285" role="img" aria-label="装着位置のイメージ" stroke="#000" stroke-width="3" stroke-linejoin="round" fill="#fff">
-<g id="tail" hidden><path d="M270 175 Q337 166 335 111 C357 135 354 204 269 207Z"/><circle cx="292" cy="187" r="7" fill="#888"/></g>
-<g id="feet" hidden fill="#000"><rect x="119" y="210" width="46" height="38" rx="10"/><rect x="196" y="210" width="46" height="38" rx="10"/><path d="M260 207v30l25-16v-30Z"/></g>
-<path d="M107 97l47-28h139l-47 28Z"/><path fill="#888" d="M246 97l47-28v126l-47 28Z"/><rect x="106" y="96" width="140" height="128" rx="7"/><rect x="126" y="128" width="101" height="63" rx="6" fill="#000"/><path stroke="white" stroke-width="10" stroke-linecap="round" d="M157 150v19m39-19v19"/><circle cx="176" cy="112" r="3"/><path d="M169 204h14M263 115l11-7m-11 41 11-7m-11 41 11-7"/>
-<g id="ears"><path d="M131 86l6-47q1-6 6-2l37 49Z M211 86l38-49q5-4 6 2l6 47Z"/><path stroke="#888" stroke-width="7" d="M138 85h36m44 0h36"/></g></svg><figcaption>装着イメージ</figcaption></figure>
-<div><div id="choices"></div><div aria-live="polite" id="info"><article><h3>耳</h3>頭の上や左右に付けて、顔の印象を変えられます。図は猫耳を上に付けた例です。</article><article><h3>尻尾</h3>背中に付けると、しっぽをぴょこぴょこと振れるようになります。</article><article><h3>足</h3>底に付けると、アプリの中でアイディがお部屋をお散歩できるようになります。</article></div><p class="note">アプリで試せる組み合わせです。実機での展示パーツは選定中です。</p></div></div></section>
 <div class="dark"><section id="inside" class="wrap"><h2>アイディの中をのぞく</h2><div class="structure"><figure><img data-media="exploded" src="assets/exploded.webp" loading="lazy" alt="6枚に分けたアイディの外装。正面の窓、天面の接続口、内側の空間、底板、側板の位置を示す"><b aria-hidden="true">01</b><b aria-hidden="true">02</b><b aria-hidden="true">03</b><b aria-hidden="true">04</b><b aria-hidden="true">05</b><figcaption>外装分解図　／　内部部品は配置位置の目安</figcaption></figure><div class="spec"><details><summary><span>01</span><span>顔と声<small>正面に、見る・聞く・話す機能を集めました。</small></span></summary><div><p>3.5インチの液晶が目の表情を映します。カメラと距離センサー（ToF）が目の前の様子や距離を捉え、左右に離した2つのマイクが声を拾います。スピーカーの前だけ壁を薄くし、穴を開けずに音を通す設計です。</p><p>画面の裏には小型コンピューターの Raspberry Pi 5 と、AIの処理を助ける AI HAT+ 2 を収めています。</p></div></details><details><summary><span>02</span><span>磁石の接続口<small>顔以外の5面で、パーツの装着を検知します。</small></span></summary><div><p>磁石で位置を合わせると、ばねの付いた8本の端子が接触します。上に3か所、左右と底に各2か所、背面に2か所の計11か所を設計。背面下の1か所は案の段階です。</p><p>接触が安定するまで0.2秒待ってから、取り付けの状態を再確認します。通信経路を接続口ごとに分けることで、同じ種類のパーツも複数接続できます。</p></div></details><details><summary><span>03</span><span>ハブ基板<small>各面の配線をまとめ、パーツを見分けます。</small></span></summary><div><p>電池の15mm上に、100 × 90mm、厚さ1.6mmの4層基板を水平に設置。13ポートのうち2つは予備です。</p><p>パーツの通信アドレスを読み取り、最初の8ポートでは消費電力の区分も照合。種類と電力の確認が済むまで、パーツは動き出さずに待機します。</p></div></details><details><summary><span>04</span><span>電源と冷却<small>底に電池を収め、背面から熱を逃がします。</small></span></summary><div><p>底の棚に2本のバッテリーを寝かせ、中央に電池を保護する基板とヒューズを配置。2Sの電池を直列につないだ4S構成で、電圧は12.8〜16.8Vです。充電にはUSB-Cを使います。</p><p>背面にはファンと電圧を変える回路、消費電力を測るセンサーを配置。モジュールに使える電力は暫定で約28Wです。資料作成時点では本体の最大消費電力の測定と、電池からの安定した起動が課題です。</p></div></details><details><summary><span>05</span><span>6枚の外装<small>一辺15cmの箱を、面ごとに作っています。</small></span></summary><div><p>壁の厚さは5mm、内側は一辺14cm。3Dプリンターで穴や表面をきれいに仕上げるため、6枚とも外側を下に向けて別々に印刷します。</p><p>前後の板の四隅を支えにして、左右・上・底の4枚を計16本のネジで固定します。</p></div></details> <p class="source">AIペットロボ ハードウェア資料 v0.9（2026.11.13）より</p></div></div></section></div>
 <section id="app" class="wrap"><h2>アプリでできること</h2><p>開発中のAndroidアプリでは、本体のQRコードを読み取ってアイディとつながります。</p>
 <div class="pair"><figure class="mobile"><div>ホーム<span>♥</span><i></i></div><figcaption>画面イメージ</figcaption></figure><article><h3>指でなでる</h3>画面の中のアイディをなでると、表情がやわらぎ、ハートが浮かびます。</article></div>

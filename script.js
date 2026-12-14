@@ -12,25 +12,6 @@ document.addEventListener('keydown',e=>{
  menu.querySelector('summary').focus();
  }
 });
-const descriptions=[...document.querySelectorAll('#info article')];
-const drawings=['ears','tail','feet'].map(id=>document.getElementById(id));
-const buttons=descriptions.map((item,index)=>{
- const button=document.createElement('button');
- button.textContent=item.querySelector('h3').textContent;
- button.onclick=()=>selectPart(index);
- document.getElementById('choices').append(button);
- return button;
-});
-function selectPart(index){
- buttons.forEach((button,i)=>{
- button.setAttribute('aria-pressed',String(i===index));
- descriptions[i].hidden=i!==index;
- drawings[i].toggleAttribute('hidden',i!==index);
- });
- drawings[index].parentNode.setAttribute('aria-label',buttons[index].textContent+'の装着イメージ');
-}
-selectPart(0);
-
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const reveal=(element,frames,duration=350)=>{
  if(!reduced.matches)element.animate(frames,{duration,easing:'cubic-bezier(.2,.75,.2,1)'});
@@ -47,10 +28,6 @@ picture.addEventListener('pointermove',event=>{
  photo.style.transform='scale(1.045) translate('+(-dx*3)+'%,'+(-dy*3)+'%)';
 });
 picture.addEventListener('pointerleave',()=>photo.style.transform='');
-buttons.forEach((button,i)=>button.addEventListener('click',()=>{
- reveal(drawings[i],[{opacity:0,transform:['translateY(-18px)','translateX(20px)','translateY(18px)'][i]},{opacity:1,transform:'none'}]);
- reveal(descriptions[i],[{opacity:0},{opacity:1}]);
-}));
 const markers=document.querySelectorAll('.structure b');
 document.querySelectorAll('.spec details').forEach((item,i)=>{
  item.addEventListener('toggle',()=>{
