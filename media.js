@@ -46,7 +46,7 @@ window.aidyMedia = {
       "sample": "home",
       "title": "指でなでる",
       "body": "画面の中のアイディをなでると、表情がやわらぎ、ハートが浮かびます。",
-      "file": "リモコン.png"
+      "file": "リモコン２.png"
     },
     {
       "sample": "diary",
