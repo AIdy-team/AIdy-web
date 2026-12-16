@@ -30,14 +30,15 @@ button[aria-pressed=true]{color:white}
 #info{min-height:145px}
 .structure{display:grid;grid-template-columns:43% 1fr;gap:8%;align-items:start;margin-top:48px}
 .structure figure{position:sticky;top:110px}
+.structure .diagram{position:relative}
 .structure img{display:block;width:100%}
 .structure b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;font:14px/34px monospace;width:36px;text-align:center;border:1px solid white;background:black}
 .structure b.active{background:white;color:black;outline:2px solid black}
-.structure b:nth-of-type(1){left:22%;top:64%}
+.structure b:nth-of-type(1){left:21%;top:70%}
 .structure b:nth-of-type(2){left:46%;top:10%}
-.structure b:nth-of-type(3){left:51%;top:48%}
-.structure b:nth-of-type(4){left:55%;top:82%}
-.structure b:nth-of-type(5){left:84%;top:60%}
+.structure b:nth-of-type(3){left:51%;top:52%}
+.structure b:nth-of-type(4){left:55%;top:88%}
+.structure b:nth-of-type(5){left:85%;top:65%}
 .spec details{border-top:1px solid #888}
 .spec details:last-of-type{border-bottom:1px solid #888}
 .spec summary{display:grid;grid-template-columns:34px 1fr 24px;gap:12px;align-items:baseline;list-style:none;font-size:22px;padding:22px 0}
