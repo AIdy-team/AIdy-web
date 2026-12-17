@@ -29,10 +29,20 @@ picture.addEventListener('pointermove',event=>{
 });
 picture.addEventListener('pointerleave',()=>photo.style.transform='');
 const markers=document.querySelectorAll('.structure b');
+const openOrder=[];
+function syncActiveMarker(){
+ const activeIndex=openOrder[openOrder.length-1];
+ markers.forEach((marker,idx)=>marker.classList.toggle('active',idx===activeIndex));
+}
 document.querySelectorAll('.spec details').forEach((item,i)=>{
  item.addEventListener('toggle',()=>{
-  markers[i].classList.toggle('active',item.open);
-  if(item.open)reveal(item.querySelector('div'),[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}]);
+  const pos=openOrder.indexOf(i);
+  if(pos!==-1)openOrder.splice(pos,1);
+  if(item.open){
+   openOrder.push(i);
+   reveal(item.querySelector('div'),[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}]);
+  }
+  syncActiveMarker();
  });
 });
 const progress=document.querySelector('.progress');

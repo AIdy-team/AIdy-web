@@ -30,6 +30,11 @@ button[aria-pressed=true]{color:white}
 #info{min-height:145px}
 .structure{display:grid;grid-template-columns:43% 1fr;gap:8%;align-items:start;margin-top:48px}
 .structure figure{position:sticky;top:110px}
+.structure figcaption{container-type:inline-size}
+@container (max-width:26.5em){
+ .structure figcaption span{display:block}
+ .structure figcaption .caption-sep{display:none}
+}
 .structure .diagram{position:relative}
 .structure img{display:block;width:100%}
 .structure b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;font:14px/34px monospace;width:36px;text-align:center;border:1px solid white;background:black}
@@ -46,15 +51,16 @@ button[aria-pressed=true]{color:white}
 .spec summary:focus-visible{outline-color:white}
 .spec summary span:first-child{font:15px monospace}
 .spec small{display:block;font-size:16px;font-weight:400;margin-top:4px}
-.spec summary:after{content:'+';font:26px monospace}
-.spec [open] summary:after{content:'−'}
+.spec summary:after{content:'';width:16px;height:16px;justify-self:center;align-self:start;margin-top:.55em;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+.spec [open] summary:after{background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
 .spec details div{padding:0 12px 12px 46px}
 .spec details p{margin:0 0 14px}
 @media(max-width:900px){
  .structure{display:flex;gap:20px;margin-top:24px}
  .structure figure{position:relative;top:auto;width:85%}
  .spec summary{font-size:20px;grid-template-columns:24px 1fr 18px;gap:8px;padding:16px 0}
- .spec details div{padding-left:0}
+ .spec summary:after{width:14px;height:14px}
+ .spec details div{padding-left:32px}
  .hero{padding:30px 0 36px;gap:17px}
  h1{font-size:clamp(36px,11.6vw,52px);margin:16px 0}
  .hero p{font-size:16px;text-wrap:pretty}
