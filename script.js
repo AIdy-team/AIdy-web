@@ -38,12 +38,60 @@ document.querySelectorAll('.spec details').forEach((item,i)=>{
 const progress=document.querySelector('.progress');
 function scrollProgress(){
  const max=document.documentElement.scrollHeight-innerHeight;
- progress.style.transform='scaleX('+(max>0&&!reduced.matches?scrollY/max:0)+')';
+ const ratio=max>0?Math.min(Math.max(scrollY/max,0),1):0;
+ progress.style.transform='scaleX('+ratio+')';
 }
 addEventListener('scroll',scrollProgress,{passive:true});
 addEventListener('resize',scrollProgress);
 reduced.addEventListener('change',()=>{photo.style.transform='';scrollProgress()});
 scrollProgress();
+
+const header=document.querySelector('header');
+if(header){
+ let lastY=Math.max(0,scrollY),dir=0,travel=0,headerRaf=0;
+ const hideAfter=80,hideDelta=36,showDelta=24;
+ function showHeader(){
+  header.classList.remove('is-hidden');
+  dir=0;
+  travel=0;
+ }
+ function updateHeader(){
+  headerRaf=0;
+  const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  const y=Math.min(Math.max(0,scrollY),max);
+  const dy=y-lastY;
+  lastY=y;
+  if(desktop.matches||menu.open||y<=hideAfter){
+   showHeader();
+   return;
+  }
+  if(!dy)return;
+  const nextDir=dy>0?1:-1;
+  if(nextDir!==dir){dir=nextDir;travel=0}
+  travel+=Math.abs(dy);
+  if(dir===1&&travel>=hideDelta){
+   header.classList.add('is-hidden');
+   travel=0;
+  }else if(dir===-1&&travel>=showDelta){
+   header.classList.remove('is-hidden');
+   travel=0;
+  }
+ }
+ function onHeaderScroll(){
+  if(!headerRaf)headerRaf=requestAnimationFrame(updateHeader);
+ }
+ menu.addEventListener('toggle',()=>{if(menu.open)showHeader()});
+ header.addEventListener('focusin',showHeader);
+ desktop.addEventListener('change',()=>{
+  if(desktop.matches)showHeader();
+  lastY=Math.max(0,scrollY);
+ });
+ addEventListener('scroll',onHeaderScroll,{passive:true});
+ addEventListener('resize',()=>{
+  if(desktop.matches)showHeader();
+  lastY=Math.max(0,scrollY);
+ });
+}
 
 const cinema=document.querySelector('.cinema');
 const bg=cinema?.querySelector('.cinema-bg');
