@@ -29,41 +29,155 @@ picture.addEventListener('pointermove',event=>{
 });
 picture.addEventListener('pointerleave',()=>photo.style.transform='');
 const markers=document.querySelectorAll('.structure b');
+const openOrder=[];
+function syncActiveMarker(){
+ const activeIndex=openOrder[openOrder.length-1];
+ markers.forEach((marker,idx)=>marker.classList.toggle('active',idx===activeIndex));
+}
 document.querySelectorAll('.spec details').forEach((item,i)=>{
  item.addEventListener('toggle',()=>{
-  markers[i].classList.toggle('active',item.open);
-  if(item.open)reveal(item.querySelector('div'),[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}]);
+  const pos=openOrder.indexOf(i);
+  if(pos!==-1)openOrder.splice(pos,1);
+  if(item.open){
+   openOrder.push(i);
+   reveal(item.querySelector('div'),[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}]);
+  }
+  syncActiveMarker();
  });
 });
 const progress=document.querySelector('.progress');
 function scrollProgress(){
  const max=document.documentElement.scrollHeight-innerHeight;
- progress.style.transform='scaleX('+(max>0&&!reduced.matches?scrollY/max:0)+')';
+ const ratio=max>0?Math.min(Math.max(scrollY/max,0),1):0;
+ progress.style.transform='scaleX('+ratio+')';
 }
 addEventListener('scroll',scrollProgress,{passive:true});
 addEventListener('resize',scrollProgress);
 reduced.addEventListener('change',()=>{photo.style.transform='';scrollProgress()});
 scrollProgress();
 
-const film=document.querySelector('.cinema video');
-const background=asset('background');
-film.muted=true;
-film.poster=asset('poster')||'assets/board.webp';
-function startBackground(){
- if(film.paused && !film.error)film.play().catch(()=>{});
-}
-film.addEventListener('error',()=>{
- if(background && film.getAttribute('src')===background){
-  film.src=film.dataset.default;
-  startBackground();
+const header=document.querySelector('header');
+if(header){
+ let lastY=Math.max(0,scrollY),dir=0,travel=0,headerRaf=0;
+ const hideAfter=80,hideDelta=36,showDelta=24;
+ function showHeader(){
+  header.classList.remove('is-hidden');
+  dir=0;
+  travel=0;
  }
-});
-film.src=background||film.dataset.default;
-startBackground();
-// Retry when autoplay was blocked or the browser suspended playback.
-for(const event of ['pointerdown','keydown','pageshow','focus']){
- window.addEventListener(event,startBackground,{passive:true});
+ function updateHeader(){
+  headerRaf=0;
+  const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  const y=Math.min(Math.max(0,scrollY),max);
+  const dy=y-lastY;
+  lastY=y;
+  if(desktop.matches||menu.open||y<=hideAfter){
+   showHeader();
+   return;
+  }
+  if(!dy)return;
+  const nextDir=dy>0?1:-1;
+  if(nextDir!==dir){dir=nextDir;travel=0}
+  travel+=Math.abs(dy);
+  if(dir===1&&travel>=hideDelta){
+   header.classList.add('is-hidden');
+   travel=0;
+  }else if(dir===-1&&travel>=showDelta){
+   header.classList.remove('is-hidden');
+   travel=0;
+  }
+ }
+ function onHeaderScroll(){
+  if(!headerRaf)headerRaf=requestAnimationFrame(updateHeader);
+ }
+ menu.addEventListener('toggle',()=>{if(menu.open)showHeader()});
+ header.addEventListener('focusin',showHeader);
+ desktop.addEventListener('change',()=>{
+  if(desktop.matches)showHeader();
+  lastY=Math.max(0,scrollY);
+ });
+ addEventListener('scroll',onHeaderScroll,{passive:true});
+ addEventListener('resize',()=>{
+  if(desktop.matches)showHeader();
+  lastY=Math.max(0,scrollY);
+ });
 }
-document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)startBackground();
-});
+
+const cinema=document.querySelector('.cinema');
+const bg=cinema?.querySelector('.cinema-bg');
+if(cinema&&bg){
+ const defaultBg=bg.getAttribute('src');
+ const isImage=path=>/\.(jpe?g|png|webp|avif)$/i.test(path);
+ const customBg=[asset('background'),asset('poster')].find(p=>p&&isImage(p));
+ const baseDeg=-16,rotAmp=3.5,zoomAmp=.08;
+ let state=null,rafId=0,lastTime=0,elapsed=0,inView=true;
+ function maxProj(a,b,lo,hi){
+  let m=Math.max(a*Math.cos(lo)+b*Math.sin(lo),a*Math.cos(hi)+b*Math.sin(hi));
+  const peak=Math.atan2(b,a);
+  if(peak>lo&&peak<hi)m=Math.max(m,Math.hypot(a,b));
+  return m;
+ }
+ function pose(sec){
+  if(!state)return;
+  const x=state.ax*Math.cos(sec*(Math.PI*2/16));
+  const y=state.ay*Math.sin(sec*(Math.PI*2/12.5));
+  const deg=baseDeg+rotAmp*Math.sin(sec*(Math.PI*2/19)+.5);
+  const scale=state.baseScale+zoomAmp*(.5+.5*Math.sin(sec*(Math.PI*2/15)));
+  bg.style.transform=`translate(-50%,-50%) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${deg.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+ }
+ function measure(){
+  const w=cinema.clientWidth,h=cinema.clientHeight;
+  const nw=bg.naturalWidth,nh=bg.naturalHeight;
+  if(!w||!h||!nw||!nh)return;
+  const cover=Math.max(w/nw,h/nh);
+  const coverW=nw*cover,coverH=nh*cover;
+  bg.style.width=coverW+'px';
+  bg.style.height=coverH+'px';
+  bg.style.minWidth='0';
+  bg.style.minHeight='0';
+  const ax=w*.08;
+  const ay=Math.min(h*.26,Math.max(h*.12,(coverH-h)*.22));
+  const lo=Math.max(0,Math.abs(baseDeg)-rotAmp)*Math.PI/180;
+  const hi=(Math.abs(baseDeg)+rotAmp)*Math.PI/180;
+  const bw=w+ax*2,bh=h+ay*2;
+  const needX=maxProj(bw,bh,lo,hi)/coverW;
+  const needY=maxProj(bh,bw,lo,hi)/coverH;
+  state={ax,ay,baseScale:Math.max(1.44,Math.max(needX,needY)*1.03)};
+  pose(elapsed/1000);
+ }
+ function stop(){
+  if(rafId){cancelAnimationFrame(rafId);rafId=0}
+  lastTime=0;
+ }
+ function tick(now){
+  rafId=0;
+  if(!inView||document.hidden)return;
+  if(lastTime)elapsed+=Math.min(now-lastTime,100);
+  lastTime=now;
+  pose(elapsed/1000);
+  rafId=requestAnimationFrame(tick);
+ }
+ function sync(){
+  if(state&&inView&&!document.hidden){
+   if(!rafId)rafId=requestAnimationFrame(tick);
+  }else{
+   stop();
+   if(state)pose(elapsed/1000);
+  }
+ }
+ bg.addEventListener('error',()=>{
+  if(bg.getAttribute('src')!==defaultBg)bg.src=defaultBg;
+ });
+ bg.addEventListener('load',()=>{measure();sync()});
+ if(customBg)bg.src=customBg;
+ if(bg.complete&&bg.naturalWidth){measure();sync()}
+ if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(cinema);
+ else addEventListener('resize',measure);
+ if(typeof IntersectionObserver==='function'){
+  new IntersectionObserver(entries=>{
+   inView=entries[0].isIntersecting;
+   sync();
+  }).observe(cinema);
+ }
+ document.addEventListener('visibilitychange',sync);
+}

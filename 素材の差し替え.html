@@ -71,8 +71,7 @@ button:disabled{cursor:default}
 <script>
 const data=window.aidyMedia;
 const items=[
- ['background','背景動画','横長推奨。無音でループし、画面に合わせて周囲が切れます。'],
- ['poster','背景の静止画','動画を再生しない場合に表示します。'],
+ ['background','背景画像','ヒーロー背景でゆっくり動きます。画面に合わせて拡大・トリミングされます。'],
  ['hero','メイン写真','正方形に近い写真を推奨。実機写真に変えたら「完成イメージ」の表記も更新してください。'],
  ['partsVideo','ブース ① パーツ','未設定時は coming soon...'],
  ['voiceVideo','ブース ② 呼びかけ','未設定時は coming soon...'],
@@ -116,12 +115,12 @@ function boothEditor(el,key,title){
 function render(){
  const main=document.querySelector('main');main.replaceChildren();
  for(const [key,title,help] of items){
- const video=['background','partsVideo','voiceVideo'].includes(key);
+ const video=['partsVideo','voiceVideo'].includes(key);
  const el=document.createElement('article');
  el.innerHTML='<div><h2></h2><small></small></div><div><small class="current"></small><input type="file"><div class="fields"></div><button>初期状態に戻す</button></div>';
  el.querySelector('h2').textContent=title;
  el.querySelector('small').textContent=help;
- if(video&&key!=='background'){boothEditor(el,key,title);main.append(el);continue}
+ if(video){boothEditor(el,key,title);main.append(el);continue}
  el.querySelector('.current').textContent=data[key]?.file||'初期状態';
  const file=el.querySelector('input');
  file.accept=video?'.mp4,.webm':'.jpg,.jpeg,.png,.webp,.avif';
@@ -140,7 +139,7 @@ function render(){
  input.oninput=()=>{data[key]??={};data[key][prop]=check?input.checked:input.value};
  line.append(label,input);el.querySelector('.fields').append(line);
  }
- if(!video&&key!=='poster'){
+ if(!video&&key!=='background'){
  field('alt','画像の説明');
  if(key!=='logo')field('caption','画像下の表記');
  if(key==='hero')field('crop','枠いっぱいに拡大して中央で切り抜く',true);
@@ -244,6 +243,8 @@ trigger.onclick=()=>{records.push({});showRecords(records.length-1)};
  showRecords();
 }
 if(data){
+ if(data.background?.file&&!/\.(jpe?g|png|webp|avif)$/i.test(data.background.file))delete data.background;
+ if(!data.background&&data.poster?.file&&/\.(jpe?g|png|webp|avif)$/i.test(data.poster.file))data.background={file:data.poster.file};
  render();
  editor(apps,'#apps','#add-app',true);
  editor(records,'#entries','#add-entry',false);
@@ -256,7 +257,7 @@ document.querySelector('#save').onclick=()=>{
   if(!input.reportValidity())return;
  }
  data.apps=apps;
- delete data.home;delete data.diary;
+ delete data.home;delete data.diary;delete data.poster;
  data.historyVersion=2;
  data.records=records;
  for(const {key} of originals)delete data[key];

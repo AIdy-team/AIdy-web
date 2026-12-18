@@ -10,11 +10,13 @@ function replacePhoto(img){
  const caption=img.closest('figure')?.querySelector('figcaption');
  const label=caption && [...caption.childNodes].find(n=>n.nodeType===3 && n.textContent.trim());
  const oldLabel=label?.textContent;
+ const oldCaptionHTML=key==='exploded'?caption?.innerHTML:null;
  const custom=asset(key);
  function fail(){
   if(img.getAttribute('src')!==original){
    img.alt=alt;
    if(label)label.textContent=oldLabel;
+   else if(oldCaptionHTML!==null&&caption)caption.innerHTML=oldCaptionHTML;
    img.removeAttribute('data-fit');img.closest('figure')?.classList.remove('new-diagram');
    img.src=original;
    return;
@@ -28,7 +30,10 @@ function replacePhoto(img){
  img.addEventListener('error',fail);
  if(custom){
   img.alt=settings[key].alt||alt;
-  if(label && (settings[key].caption||key==='exploded'))label.textContent=settings[key].caption||'分解図';
+  if(settings[key].caption||key==='exploded'){
+   if(label)label.textContent=settings[key].caption||'分解図';
+   else if(key==='exploded'&&caption)caption.textContent=settings[key].caption||'分解図';
+  }
   img.dataset.fit=settings[key].crop?'crop':'whole';
   if(key==='exploded')img.closest('figure').classList.add('new-diagram');
   img.src=custom;
