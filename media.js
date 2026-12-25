@@ -23,21 +23,6 @@ window.aidyMedia = {
       "title": "外装を6枚に分ける",
       "body": "3Dプリンターで印刷する向きによって、穴や表面の仕上がりが変わります。そこで一面ずつ外側を下にして印刷し、ネジで組み立てました。",
       "crop": true
-    },
-    {
-      "title": "same",
-      "body": "same",
-      "alt": "same",
-      "caption": "same",
-      "crop": true,
-      "file": "same.jpg"
-    },
-    {
-      "file": "messageImage_1616536251948.jpg",
-      "title": "追加テスト",
-      "body": "うおおおおおおおおおお",
-      "alt": "test_image",
-      "caption": "test_image"
     }
   ],
   "historyVersion": 2,

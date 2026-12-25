@@ -181,3 +181,91 @@ if(cinema&&bg){
  }
  document.addEventListener('visibilitychange',sync);
 }
+
+{
+ const scope=document.querySelectorAll('#app,#story');
+ if(scope.length){
+  const dialog=document.createElement('dialog');
+  dialog.className='lightbox';
+  dialog.setAttribute('aria-label','拡大画像');
+  dialog.innerHTML='<div class="lightbox-inner"><button type="button" class="lightbox-close" aria-label="閉じる">×</button><figure><img alt=""><figcaption></figcaption></figure></div>';
+  document.body.append(dialog);
+  const inner=dialog.querySelector('.lightbox-inner');
+  const full=dialog.querySelector('img');
+  const caption=dialog.querySelector('figcaption');
+  const closeBtn=dialog.querySelector('.lightbox-close');
+  let trigger=null;
+
+  function labelFor(img){
+   const fig=img.closest('figure');
+   const text=fig?.querySelector('figcaption')?.textContent.trim()||'';
+   if(img.closest('#story')){
+    const figures=[...document.querySelectorAll('#story .record')];
+    const index=figures.indexOf(fig);
+    const prefix=index!==-1?'FIG. '+String(index+2).padStart(2,'0')+'　/　':'';
+    return text?prefix+text:prefix.replace(/　\/　$/,'');
+   }
+   return text||img.alt||'';
+  }
+
+  function enhance(root){
+   root.querySelectorAll('figure.mobile img,figure.record img').forEach(img=>{
+    if(img.hidden||img.dataset.zoomReady)return;
+    img.dataset.zoomReady='1';
+    img.tabIndex=0;
+    img.setAttribute('role','button');
+    img.setAttribute('aria-haspopup','dialog');
+    const name=img.alt||img.closest('.pair')?.querySelector('h3')?.textContent.trim()||'画像';
+    img.setAttribute('aria-label',name+' を拡大表示');
+   });
+  }
+
+  function open(img){
+   if(!img||img.hidden||!img.getAttribute('src')||(img.complete&&!img.naturalWidth))return;
+   trigger=img;
+   full.src=img.currentSrc||img.src;
+   full.alt=img.alt||'';
+   const text=labelFor(img);
+   caption.textContent=text;
+   caption.hidden=!text;
+   dialog.showModal();
+   closeBtn.focus();
+  }
+
+  function findImage(target){
+   if(target.closest('figcaption'))return null;
+   const direct=target.closest('figure.mobile img,figure.record img');
+   if(direct)return direct;
+   const frame=target.closest('#story .record .mount,#app .mobile');
+   return frame?.querySelector('img:not([hidden])')||null;
+  }
+
+  for(const section of scope){
+   enhance(section);
+   if(typeof MutationObserver==='function'){
+    new MutationObserver(()=>enhance(section)).observe(section,{childList:true,subtree:true});
+   }
+   section.addEventListener('click',e=>{
+    const img=findImage(e.target);
+    if(img)open(img);
+   });
+   section.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    const img=e.target.closest('figure.mobile img,figure.record img');
+    if(!img)return;
+    e.preventDefault();
+    open(img);
+   });
+  }
+
+  closeBtn.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{
+   if(e.target===dialog||e.target===inner)dialog.close();
+  });
+  dialog.addEventListener('close',()=>{
+   full.removeAttribute('src');
+   if(trigger&&trigger.isConnected)trigger.focus();
+   trigger=null;
+  });
+ }
+}
