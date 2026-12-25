@@ -146,6 +146,11 @@ main,.dark{
 #story .record figcaption::after{margin-left:12px}
 #story article{min-width:0;overflow-wrap:anywhere}
 #story article p{margin:0}
+@media(max-width:900px){
+ #story .pair{gap:12px;padding:24px 0 60px 24px}
+ #story .pair:last-of-type{padding-bottom:24px}
+ #story .pair h3{margin:0 0 6px}
+}
 
 /* Keep replacement files inside the original layout. */
 .bar img{aspect-ratio:2.06;object-fit:contain}
